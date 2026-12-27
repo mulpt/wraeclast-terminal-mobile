@@ -1,0 +1,58 @@
+name: Build iOS Unsigned IPA (Personal Sideload)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Capacitor dependencies
+        run: npm install
+
+      - name: Add iOS platform (SPM) & patch Info.plist
+        run: |
+          if [ ! -d "ios" ]; then npx cap add ios; fi
+          node scripts/patch-native.mjs ios
+          npx @capacitor/assets generate --ios --assetPath assets || true
+          npx cap sync ios
+
+      - name: Build unsigned Release .app with xcodebuild
+        run: |
+          set -euo pipefail
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            echo "Building CocoaPods workspace..."
+            xcodebuild               -workspace ios/App/App.xcworkspace               -scheme App               -configuration Release               -destination 'generic/platform=iOS'               -derivedDataPath ios-build               CODE_SIGNING_ALLOWED=NO               CODE_SIGNING_REQUIRED=NO               CODE_SIGN_IDENTITY=""               AD_HOC_CODE_SIGNING_ALLOWED=NO               build
+          else
+            echo "Building Swift Package Manager Xcode project..."
+            xcodebuild               -project ios/App/App.xcodeproj               -scheme App               -configuration Release               -destination 'generic/platform=iOS'               -derivedDataPath ios-build               CODE_SIGNING_ALLOWED=NO               CODE_SIGNING_REQUIRED=NO               CODE_SIGN_IDENTITY=""               AD_HOC_CODE_SIGNING_ALLOWED=NO               build
+          fi
+
+      - name: Package unsigned .ipa for AltStore / SideStore / Sideloadly
+        run: |
+          set -euo pipefail
+          APP_PATH=$(find ios-build/Build/Products/Release-iphoneos -maxdepth 2 -name "*.app" | head -n 1)
+          echo "Found app bundle: $APP_PATH"
+          test -n "$APP_PATH"
+          mkdir -p ipa-stage/Payload release-out
+          cp -R "$APP_PATH" ipa-stage/Payload/App.app
+          (cd ipa-stage && zip -r -y ../release-out/WraeclastTerminal-WCTa1.0.7-ios-unsigned.ipa Payload)
+          ls -lh release-out/
+
+      - name: Upload iOS Unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WraeclastTerminal-WCTa1.0.7-ios-ipa
+          path: release-out/WraeclastTerminal-WCTa1.0.7-ios-unsigned.ipa
+          retention-days: 30

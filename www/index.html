@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Wraeclast Terminal Mobile</title>
+  <link id="wctMobileThemeLink" rel="stylesheet" href="./mobile-theme.css" />
+  <style id="wctBootStyle">
+    html, body { margin: 0; padding: 0; background: #070b14; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
+    #wctBootSplash {
+      position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px; background: #070b14;
+      padding: 24px; text-align: center;
+    }
+    .wct-boot-ring {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 3px solid rgba(34, 211, 238, 0.2);
+      border-top-color: #22d3ee; border-right-color: #10b981;
+      animation: wctBootSpin 0.8s linear infinite;
+    }
+    @keyframes wctBootSpin { to { transform: rotate(360deg); } }
+    .wct-boot-title { font-size: 16px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; }
+    .wct-boot-sub { font-family: ui-monospace, monospace; font-size: 11px; color: #94a3b8; }
+    .wct-boot-err {
+      margin-top: 8px; padding: 10px 14px; border-radius: 8px; max-width: 360px;
+      background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fecdd3; font-family: ui-monospace, monospace; font-size: 11px;
+    }
+    .wct-boot-btn {
+      margin-top: 8px; padding: 8px 14px; border-radius: 7px; border: 1px solid #22d3ee;
+      background: rgba(34, 211, 238, 0.16); color: #a5f3fc; font-weight: 700; font-size: 12px; cursor: pointer;
+    }
+  </style>
+  <script src="./mobile-runtime.js"></script>
+</head>
+<body>
+  <div id="wctBootSplash">
+    <div class="wct-boot-ring"></div>
+    <div class="wct-boot-title">Wraeclast Terminal</div>
+    <div id="wctBootSub" class="wct-boot-sub">Starting Mobile Engine (WCTa1.0.7)...</div>
+  </div>
+  <div id="wctOtaHost"></div>
+  <script>
+    (function () {
+      if (window.WCT_MOBILE && typeof window.WCT_MOBILE.boot === 'function') {
+        window.WCT_MOBILE.boot();
+      }
+    })();
+  </script>
+</body>
+</html>

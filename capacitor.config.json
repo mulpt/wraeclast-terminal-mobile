@@ -1,0 +1,36 @@
+{
+  "appId": "com.mulpt.wraeclastterminal",
+  "appName": "Wraeclast Terminal",
+  "webDir": "www",
+  "backgroundColor": "#070b14",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "allowNavigation": [
+      "poe.ninja",
+      "poe2scout.com",
+      "api.pathofexile.com",
+      "www.pathofexile.com",
+      "web.poecdn.com",
+      "www.poe2wiki.net",
+      "raw.githubusercontent.com"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#070b14",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#070b14",
+    "contentInset": "never",
+    "allowsLinkPreview": false
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": false
+    },
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

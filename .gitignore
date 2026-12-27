@@ -1,0 +1,7 @@
+node_modules/
+android/
+ios/
+ios-build/
+ipa-stage/
+release-out/
+.DS_Store
