@@ -558,6 +558,7 @@
     checkBtn.addEventListener('click', function () { checkForOtaUpdate(false); });
     applyBtn.addEventListener('click', applyOtaUpdate);
     rbBtn.addEventListener('click', async function () {
+      try { sessionStorage.setItem('wct_ota_skip_auto', '1'); } catch (e) {}
       await clearOtaBundle();
       location.reload();
     });
@@ -582,6 +583,16 @@
       if (pill) pill.classList.toggle('has-update', hasNew);
       if (applyBtn) applyBtn.classList.toggle('hidden', !hasNew);
       if (st) st.textContent = hasNew ? ('Update available: v' + m.version + ' — tap Update Now') : ('Up to date (v' + activeOtaMeta.version + ')');
+      if (hasNew && silent) {
+        var autoOn = true;
+        try { autoOn = localStorage.getItem('wct_mobile_auto_ota_v1') !== '0'; } catch (e) {}
+        var skipAuto = false;
+        try { skipAuto = sessionStorage.getItem('wct_ota_skip_auto') === '1' || sessionStorage.getItem('wct_auto_ota_tried') === ('v' + m.version); } catch (e) {}
+        if (autoOn && !skipAuto) {
+          try { sessionStorage.setItem('wct_auto_ota_tried', 'v' + m.version); } catch (e) {}
+          applyOtaUpdate();
+        }
+      }
     } catch (e) {
       if (!silent && st) st.textContent = 'Check failed: ' + String(e && e.message || e);
     }

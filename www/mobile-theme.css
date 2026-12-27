@@ -1,4 +1,4 @@
-/* ==================== WCTa1.0.8 MOBILE-ONLY UI LAYER (SCOPED TO html.wct-mobile) ==================== */
+/* ==================== WCTa1.0.9 MOBILE-ONLY UI LAYER (SCOPED TO html.wct-mobile) ==================== */
 html.wct-mobile {
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
@@ -6,12 +6,25 @@ html.wct-mobile {
   --sar: env(safe-area-inset-right, 0px);
 }
 
-html.wct-mobile,
+html.wct-mobile {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+  height: auto !important;
+  overscroll-behavior-y: auto !important;
+}
 html.wct-mobile body {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior-y: none;
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  height: auto !important;
+  min-height: 100% !important;
+  overscroll-behavior-y: auto !important;
+}
+html.wct-mobile .app-main {
+  overflow-x: clip !important;
 }
 
 /* Always hide desktop-only keyboard badges & hover tooltips on mobile */
@@ -20,9 +33,12 @@ html.wct-mobile .cr-hover-tip {
   display: none !important;
 }
 
-/* Show Mobile OTA trigger inside gear menu */
+/* Show Mobile OTA controls inside gear menu */
 html.wct-mobile #gearMobileOtaBtn {
   display: inline-flex !important;
+}
+html.wct-mobile #gearMobileAutoOtaWrap {
+  display: flex !important;
 }
 
 /* ==================== COMPACT TOP TICKER & HEADER (RECLAIMS VERTICAL SPACE) ==================== */
@@ -320,7 +336,7 @@ html.wct-mobile .modal-card {
 
   /* Market List Table: Clean 4-column Bitkub-style layout — ZERO horizontal scroll! */
   html.wct-mobile #marketListWrap .tbl-wrap {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
   }
   html.wct-mobile .m-list-table {
     table-layout: fixed !important;
@@ -388,7 +404,7 @@ html.wct-mobile .modal-card {
     min-width: 0 !important;
   }
   html.wct-mobile #compsPanel .tbl-wrap {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
   }
   html.wct-mobile #compsPanel table {
     table-layout: fixed !important;
