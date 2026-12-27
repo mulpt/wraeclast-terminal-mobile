@@ -2,13 +2,13 @@
 (function () {
   'use strict';
 
-  var BUNDLED_VERSION = '7.9.2';
-  var BUNDLED_DISPLAY = 'WCTa1.0.7';
+  var BUNDLED_VERSION = '7.9.4';
+  var BUNDLED_DISPLAY = 'WCTa1.0.9';
   var OTA_MANIFEST_URL = 'https://raw.githubusercontent.com/mulpt/wraeclast-updates/main/version.json';
   var OTA_DB_NAME = 'wct_mobile_ota_v1';
   var OTA_STORE = 'bundles';
   var OTA_KEY = 'active';
-  var USER_AGENT = 'WraeclastTerminal/7.9.2 (Mobile; Capacitor)';
+  var USER_AGENT = 'WraeclastTerminal/7.9.4 (Mobile; Capacitor)';
 
   var origFetch = window.fetch.bind(window);
   var memCache = new Map();
@@ -558,6 +558,7 @@
     checkBtn.addEventListener('click', function () { checkForOtaUpdate(false); });
     applyBtn.addEventListener('click', applyOtaUpdate);
     rbBtn.addEventListener('click', async function () {
+      try { sessionStorage.setItem('wct_ota_skip_auto', '1'); } catch (e) {}
       await clearOtaBundle();
       location.reload();
     });
@@ -582,6 +583,16 @@
       if (pill) pill.classList.toggle('has-update', hasNew);
       if (applyBtn) applyBtn.classList.toggle('hidden', !hasNew);
       if (st) st.textContent = hasNew ? ('Update available: v' + m.version + ' — tap Update Now') : ('Up to date (v' + activeOtaMeta.version + ')');
+      if (hasNew && silent) {
+        var autoOn = true;
+        try { autoOn = localStorage.getItem('wct_mobile_auto_ota_v1') !== '0'; } catch (e) {}
+        var skipAuto = false;
+        try { skipAuto = sessionStorage.getItem('wct_ota_skip_auto') === '1' || sessionStorage.getItem('wct_auto_ota_tried') === ('v' + m.version); } catch (e) {}
+        if (autoOn && !skipAuto) {
+          try { sessionStorage.setItem('wct_auto_ota_tried', 'v' + m.version); } catch (e) {}
+          applyOtaUpdate();
+        }
+      }
     } catch (e) {
       if (!silent && st) st.textContent = 'Check failed: ' + String(e && e.message || e);
     }

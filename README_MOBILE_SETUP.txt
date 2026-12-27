@@ -1,58 +1,55 @@
 ================================================================================
 WRAECLAST TERMINAL MOBILE — ANDROID (.APK) & iOS (.IPA) BUILD GUIDE
 ================================================================================
-Bundled UI Version : WCTa1.0.7 (v7.9.2)
+Bundled UI Version : WCTa1.0.9 (v7.9.4)
 OTA Update Channel : https://raw.githubusercontent.com/mulpt/wraeclast-updates/main/version.json
 Modules Included   : Market Terminal, Crafter & Decrafter, Item Search & Pricer,
-                     Store Queue, Native CapacitorHttp Sync, Mobile OTA Updater
+                     Store Queue, Native CapacitorHttp Sync, Auto-OTA Updater
+Mobile UI Layer    : Bitkub-style floating frosted-glass bottom nav dock,
+                     compact single-row top header, zero-horizontal-scroll
+                     Market List / Pricer Comps / Store Queue cards, smooth
+                     root vertical scrolling, and presets removed in Crafter
 
 --------------------------------------------------------------------------------
-PART 1 — UPLOAD REPO TO GITHUB (ONE-TIME SETUP)
+PART 1 — UPDATE EXISTING GITHUB REPO (mulpt/wraeclast-terminal-mobile)
 --------------------------------------------------------------------------------
-1. Create a new GitHub repo (e.g. `mulpt/wraeclast-terminal-mobile`).
-2. Unzip `WraeclastTerminal_Mobile_WCTa1.0.7.zip`.
-3. Push all files (including the hidden `.github/workflows/` folder!) to `main`:
-   git init
+1. Unzip `WraeclastTerminal_Mobile_WCTa1.0.9.zip` and copy all files (including
+   the hidden `.github/workflows/` folder) into your local repo folder.
+2. Push to `main`:
    git add .
-   git commit -m "Wraeclast Terminal Mobile v7.9.2 (WCTa1.0.7)"
-   git branch -M main
-   git remote add origin https://github.com/mulpt/wraeclast-terminal-mobile.git
-   git push -u origin main
+   git commit -m "Bundle WCTa1.0.9 (v7.9.4): mobile scroll fix + auto-OTA + Releases"
+   git push
+
+(For a brand-new repo, run `git init`, `git add .`, `git commit -m "WCTa1.0.9"`,
+`git branch -M main`, `git remote add origin <repo-url>`, `git push -u origin main`.)
 
 --------------------------------------------------------------------------------
-PART 2 — GET YOUR ANDROID .APK (NO ANDROID STUDIO NEEDED)
+PART 2 — ONE-TAP ANDROID .APK DOWNLOAD (NO UNZIPPING NEEDED)
 --------------------------------------------------------------------------------
-1. Open your repo on GitHub -> Actions -> "Build Android APK" -> Run workflow.
-2. Wait ~3-4 minutes until the green checkmark appears.
-3. Download artifact `WraeclastTerminal-WCTa1.0.7-android-apk` and unzip it.
-4. Transfer `WraeclastTerminal-WCTa1.0.7-android.apk` to your Android phone and
-   tap to install (allow "Install unknown apps" if prompted).
+1. Pushing to `main` automatically starts "Build Android APK" (~3-4 minutes).
+2. Once green, download the APK directly on your Android phone (no unzip):
+   https://github.com/mulpt/wraeclast-terminal-mobile/releases/latest/download/WraeclastTerminal-latest.apk
+3. Tap the downloaded APK to install (enable "Install unknown apps" if asked).
+   (A 30-day backup artifact is also uploaded under Actions -> Summary.)
 
 --------------------------------------------------------------------------------
-PART 3 — GET YOUR iOS APP (PERSONAL SIDELOADING — 2 OPTIONS)
+PART 3 — iOS APP (OPTIONAL — PERSONAL SIDELOADING)
 --------------------------------------------------------------------------------
-OPTION A — Cloud Unsigned .IPA + Sideloadly / AltStore / SideStore:
-1. Open GitHub -> Actions -> "Build iOS Unsigned IPA (Personal Sideload)"
-   -> click "Run workflow".
-2. Wait ~6-8 minutes, then download `WraeclastTerminal-WCTa1.0.7-ios-ipa`.
-3. Unzip to get `WraeclastTerminal-WCTa1.0.7-ios-unsigned.ipa`.
-4. Install onto your iPhone/iPad using Sideloadly or AltStore / SideStore with
-   your free Apple ID.
-5. On iPhone: Settings -> General -> VPN & Device Management -> Trust your Apple ID.
-
-OPTION B — Direct USB Install via Xcode on macOS:
-1. In the unzipped folder, run:
-   npm install
-   npm run ios:setup
-   npm run ios:open
-2. In Xcode: select App -> Signing & Capabilities -> choose your Apple ID Team.
-3. Plug in your iPhone/iPad, select it at the top of Xcode, and press Cmd+R.
+1. On GitHub -> Actions -> "Build iOS Unsigned IPA (Personal Sideload)"
+   -> click "Run workflow" (~6-8 minutes).
+2. Download directly from the `ios-latest` release:
+   https://github.com/mulpt/wraeclast-terminal-mobile/releases/download/ios-latest/WraeclastTerminal-latest-unsigned.ipa
+3. Sign and install via Sideloadly, AltStore, or SideStore (free Apple ID
+   refreshes every 7 days), or run `npm install && npm run ios:setup && npm run ios:open`
+   in Xcode on macOS.
 
 --------------------------------------------------------------------------------
-PART 4 — FUTURE UI UPDATES (ZERO REBUILDS!)
+PART 4 — AUTOMATIC FUTURE UI UPDATES (ZERO REBUILDS!)
 --------------------------------------------------------------------------------
-Whenever you push a new `wraeclast-terminal.html` + `version.json` to
-`mulpt/wraeclast-updates` (the exact same repo your Desktop app uses):
-- Tap the bottom-right `v7.9.2` pill inside your Android or iOS app.
-- Tap "Check Now" -> "Update Now".
-- The app verifies SHA-256 and updates in-place with 1-tap rollback support.
+Whenever you push a newer `wraeclast-terminal.html` + `version.json` to
+`mulpt/wraeclast-updates` (the exact same repo used by Windows & macOS):
+- Simply open Wraeclast Terminal on Android — about 5 seconds after launch,
+  the app silently checks `version.json`, verifies SHA-256, saves the bundle,
+  and reloads automatically.
+- You can toggle `Auto-Update UI on Launch` anytime inside the Gear Menu, or
+  tap the version pill manually to check or rollback to bundled v7.9.4.

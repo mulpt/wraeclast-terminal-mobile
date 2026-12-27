@@ -6,6 +6,13 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-ipa-release
+  cancel-in-progress: true
+
 jobs:
   build-ipa:
     runs-on: macos-15
@@ -21,6 +28,15 @@ jobs:
       - name: Install Capacitor dependencies
         run: npm install
 
+      - name: Read app version metadata
+        id: meta
+        run: |
+          PKG_VER=$(node -p "require('./package.json').version")
+          DISP_VER=$(node -e "const fs=require('fs');const s=fs.readFileSync('www/mobile-runtime.js','utf8');const m=s.match(/BUNDLED_DISPLAY\s*=\s*['\"]([^'\"]+)['\"]/);process.stdout.write(m?m[1]:'v'+require('./package.json').version);")
+          echo "pkg_ver=$PKG_VER" >> "$GITHUB_OUTPUT"
+          echo "disp_ver=$DISP_VER" >> "$GITHUB_OUTPUT"
+          echo "Detected: $DISP_VER (v$PKG_VER)"
+
       - name: Add iOS platform (SPM) & patch Info.plist
         run: |
           if [ ! -d "ios" ]; then npx cap add ios; fi
@@ -33,13 +49,13 @@ jobs:
           set -euo pipefail
           if [ -d "ios/App/App.xcworkspace" ]; then
             echo "Building CocoaPods workspace..."
-            xcodebuild               -workspace ios/App/App.xcworkspace               -scheme App               -configuration Release               -destination 'generic/platform=iOS'               -derivedDataPath ios-build               CODE_SIGNING_ALLOWED=NO               CODE_SIGNING_REQUIRED=NO               CODE_SIGN_IDENTITY=""               AD_HOC_CODE_SIGNING_ALLOWED=NO               build
+            xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath ios-build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" AD_HOC_CODE_SIGNING_ALLOWED=NO build
           else
             echo "Building Swift Package Manager Xcode project..."
-            xcodebuild               -project ios/App/App.xcodeproj               -scheme App               -configuration Release               -destination 'generic/platform=iOS'               -derivedDataPath ios-build               CODE_SIGNING_ALLOWED=NO               CODE_SIGNING_REQUIRED=NO               CODE_SIGN_IDENTITY=""               AD_HOC_CODE_SIGNING_ALLOWED=NO               build
+            xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath ios-build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" AD_HOC_CODE_SIGNING_ALLOWED=NO build
           fi
 
-      - name: Package unsigned .ipa for AltStore / SideStore / Sideloadly
+      - name: Package unsigned .ipa for Sideloadly / AltStore / SideStore
         run: |
           set -euo pipefail
           APP_PATH=$(find ios-build/Build/Products/Release-iphoneos -maxdepth 2 -name "*.app" | head -n 1)
@@ -47,12 +63,37 @@ jobs:
           test -n "$APP_PATH"
           mkdir -p ipa-stage/Payload release-out
           cp -R "$APP_PATH" ipa-stage/Payload/App.app
-          (cd ipa-stage && zip -r -y ../release-out/WraeclastTerminal-WCTa1.0.7-ios-unsigned.ipa Payload)
+          (cd ipa-stage && zip -r -y ../release-out/WraeclastTerminal-latest-unsigned.ipa Payload)
+          cp release-out/WraeclastTerminal-latest-unsigned.ipa "release-out/WraeclastTerminal-${{ steps.meta.outputs.disp_ver }}-ios-unsigned.ipa"
           ls -lh release-out/
 
-      - name: Upload iOS Unsigned IPA artifact
+      - name: Publish direct-download GitHub Release (ios-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ios-latest
+          DISP_VER: ${{ steps.meta.outputs.disp_ver }}
+          PKG_VER: ${{ steps.meta.outputs.pkg_ver }}
+        run: |
+          set -euo pipefail
+          IPA_FILE="release-out/WraeclastTerminal-latest-unsigned.ipa"
+          TITLE="Wraeclast Terminal ${DISP_VER} (v${PKG_VER}) — iOS Unsigned IPA"
+          DIRECT_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/WraeclastTerminal-latest-unsigned.ipa"
+          NOTES=$(printf 'Direct unsigned iOS IPA (for Sideloadly / AltStore / SideStore):\n\n%s\n\nCommit: %s\nNote: Personal free Apple ID sideloads expire after 7 days.' "$DIRECT_URL" "${GITHUB_SHA::7}")
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPA_FILE" --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest=false
+          else
+            gh release create "$TAG" "$IPA_FILE" --target "$GITHUB_SHA" --title "$TITLE" --notes "$NOTES" --latest=false
+          fi
+
+          if gh release view android-latest >/dev/null 2>&1; then
+            gh release edit android-latest --latest >/dev/null 2>&1 || true
+          fi
+
+      - name: Upload iOS Unsigned IPA artifact (backup)
         uses: actions/upload-artifact@v4
         with:
-          name: WraeclastTerminal-WCTa1.0.7-ios-ipa
-          path: release-out/WraeclastTerminal-WCTa1.0.7-ios-unsigned.ipa
+          name: WraeclastTerminal-${{ steps.meta.outputs.disp_ver }}-ios-ipa
+          path: release-out/WraeclastTerminal-${{ steps.meta.outputs.disp_ver }}-ios-unsigned.ipa
           retention-days: 30

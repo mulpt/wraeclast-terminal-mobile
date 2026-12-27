@@ -19,10 +19,10 @@ function patchAndroid() {
   const gradlePath = path.join('android', 'app', 'build.gradle');
   if (fs.existsSync(gradlePath)) {
     let g = fs.readFileSync(gradlePath, 'utf8');
-    g = g.replace(/versionName\s+"[^"]+"/, 'versionName "7.9.2"');
-    g = g.replace(/versionCode\s+\d+/, 'versionCode 792');
+    g = g.replace(/versionName\s+"[^"]+"/, 'versionName "7.9.4"');
+    g = g.replace(/versionCode\s+\d+/, 'versionCode 794');
     fs.writeFileSync(gradlePath, g, 'utf8');
-    console.log('[patch-native] Updated android/app/build.gradle version 7.9.2 (792)');
+    console.log('[patch-native] Updated android/app/build.gradle version 7.9.4 (794)');
   }
 }
 
@@ -38,14 +38,14 @@ function patchIos() {
     }
     plist = plist.replace(
       /(<key>CFBundleShortVersionString<\/key>\s*<string>)[^<]+(<\/string>)/,
-      '$17.9.2$2'
+      '$17.9.4$2'
     );
     plist = plist.replace(
       /(<key>CFBundleVersion<\/key>\s*<string>)[^<]+(<\/string>)/,
-      '$1792$2'
+      '$1794$2'
     );
     fs.writeFileSync(plistPath, plist, 'utf8');
-    console.log('[patch-native] Patched ios/App/App/Info.plist (v7.9.2)');
+    console.log('[patch-native] Patched ios/App/App/Info.plist (v7.9.4)');
   }
 }
 
