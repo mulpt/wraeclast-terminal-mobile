@@ -12,6 +12,13 @@ on:
       - 'scripts/**'
       - '.github/workflows/build-android-apk.yml'
 
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-release
+  cancel-in-progress: true
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -33,6 +40,15 @@ jobs:
       - name: Install Capacitor dependencies
         run: npm install
 
+      - name: Read app version metadata
+        id: meta
+        run: |
+          PKG_VER=$(node -p "require('./package.json').version")
+          DISP_VER=$(node -e "const fs=require('fs');const s=fs.readFileSync('www/mobile-runtime.js','utf8');const m=s.match(/BUNDLED_DISPLAY\s*=\s*['\"]([^'\"]+)['\"]/);process.stdout.write(m?m[1]:'v'+require('./package.json').version);")
+          echo "pkg_ver=$PKG_VER" >> "$GITHUB_OUTPUT"
+          echo "disp_ver=$DISP_VER" >> "$GITHUB_OUTPUT"
+          echo "Detected: $DISP_VER (v$PKG_VER)"
+
       - name: Add Android platform & patch manifest
         run: |
           if [ ! -d "android" ]; then npx cap add android; fi
@@ -46,15 +62,36 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Rename APK artifact
+      - name: Stage APK for Release & Artifact
         run: |
           mkdir -p release-out
-          cp android/app/build/outputs/apk/debug/app-debug.apk release-out/WraeclastTerminal-WCTa1.0.7-android.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk release-out/WraeclastTerminal-latest.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "release-out/WraeclastTerminal-${{ steps.meta.outputs.disp_ver }}-android.apk"
           ls -lh release-out/
 
-      - name: Upload Android APK artifact
+      - name: Publish direct-download GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: android-latest
+          DISP_VER: ${{ steps.meta.outputs.disp_ver }}
+          PKG_VER: ${{ steps.meta.outputs.pkg_ver }}
+        run: |
+          set -euo pipefail
+          APK_FILE="release-out/WraeclastTerminal-latest.apk"
+          TITLE="Wraeclast Terminal ${DISP_VER} (v${PKG_VER}) — Android APK"
+          DIRECT_URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/WraeclastTerminal-latest.apk"
+          NOTES=$(printf 'Direct one-tap Android APK (no unzipping needed):\n\n%s\n\nCommit: %s\nNote: If your repo is Public, this link works on mobile without signing in.' "$DIRECT_URL" "${GITHUB_SHA::7}")
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_FILE" --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" "$APK_FILE" --target "$GITHUB_SHA" --title "$TITLE" --notes "$NOTES" --latest
+          fi
+
+      - name: Upload Android APK artifact (backup)
         uses: actions/upload-artifact@v4
         with:
-          name: WraeclastTerminal-WCTa1.0.7-android-apk
-          path: release-out/WraeclastTerminal-WCTa1.0.7-android.apk
+          name: WraeclastTerminal-${{ steps.meta.outputs.disp_ver }}-android-apk
+          path: release-out/WraeclastTerminal-${{ steps.meta.outputs.disp_ver }}-android.apk
           retention-days: 30
