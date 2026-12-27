@@ -1,133 +1,600 @@
-/* ==================== WRAECLAST TERMINAL MOBILE & FOLDABLE LAYER ==================== */
-:root {
+/* ==================== WCTa1.0.8 MOBILE-ONLY UI LAYER (SCOPED TO html.wct-mobile) ==================== */
+html.wct-mobile {
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
   --sar: env(safe-area-inset-right, 0px);
 }
 
-html, body {
+html.wct-mobile,
+html.wct-mobile body {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
+  overflow-x: hidden !important;
 }
 
-.ticker-bar {
-  padding-top: var(--sat);
-  height: calc(30px + var(--sat)) !important;
-  padding-left: var(--sal);
-  padding-right: var(--sar);
-}
-body.has-ticker .topbar {
-  top: calc(30px + var(--sat)) !important;
-}
-body:not(.has-ticker) .topbar {
-  padding-top: var(--sat);
-}
-.topbar-inner {
-  padding-left: max(12px, var(--sal)) !important;
-  padding-right: max(12px, var(--sar)) !important;
-}
-.app-main {
-  padding-left: max(10px, var(--sal)) !important;
-  padding-right: max(10px, var(--sar)) !important;
-  padding-bottom: calc(96px + var(--sab)) !important;
+/* Always hide desktop-only keyboard badges & hover tooltips on mobile */
+html.wct-mobile .kbd,
+html.wct-mobile .cr-hover-tip {
+  display: none !important;
 }
 
-@media (pointer: coarse) {
-  .btn { min-height: 34px; }
-  .btn-sm { min-height: 30px; }
-  .btn-xs { min-height: 26px; }
-  .seg-btn { min-height: 28px; }
-  .cr-tool-btn { min-height: 58px; }
-  .cr-omen-chip { min-height: 30px; }
-  .cr-hover-tip { display: none !important; }
+/* Show Mobile OTA trigger inside gear menu */
+html.wct-mobile #gearMobileOtaBtn {
+  display: inline-flex !important;
 }
 
-@media (min-width: 721px) and (max-width: 1100px) {
-  .wall-grid.lay-2x4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-  .cr-grid-3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) !important; }
+/* ==================== COMPACT TOP TICKER & HEADER (RECLAIMS VERTICAL SPACE) ==================== */
+html.wct-mobile .ticker-bar {
+  padding-top: var(--sat) !important;
+  height: calc(28px + var(--sat)) !important;
+  padding-left: var(--sal) !important;
+  padding-right: var(--sar) !important;
+}
+html.wct-mobile .t-chip {
+  height: 28px !important;
+  padding: 0 9px !important;
+  font-size: 10.5px !important;
+}
+html.wct-mobile .topbar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(7, 11, 20, 0.96) !important;
+  border-bottom: 1px solid rgba(51, 65, 85, 0.72) !important;
+}
+html.wct-mobile body.has-ticker .topbar {
+  top: calc(28px + var(--sat)) !important;
+}
+html.wct-mobile body:not(.has-ticker) .topbar {
+  padding-top: var(--sat) !important;
+}
+html.wct-mobile .topbar-inner {
+  padding: 6px max(10px, var(--sar)) 6px max(10px, var(--sal)) !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+html.wct-mobile .brand {
+  gap: 7px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+html.wct-mobile .brand-icon {
+  width: 26px !important;
+  height: 26px !important;
+  flex-shrink: 0 !important;
+}
+html.wct-mobile .brand-icon svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+html.wct-mobile .brand-title {
+  font-size: 12.5px !important;
+  letter-spacing: 0.05em !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html.wct-mobile .brand-sub {
+  margin-top: 1px !important;
+  font-size: 9px !important;
+  gap: 4px !important;
+}
+html.wct-mobile #brandLeaguePill {
+  display: none !important;
+}
+html.wct-mobile .live-controls {
+  width: auto !important;
+  flex: 0 0 auto !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-end !important;
+  gap: 5px !important;
+}
+html.wct-mobile #leagueSel {
+  max-width: 108px !important;
+  font-size: 10px !important;
+  padding: 3px 5px !important;
+  min-height: 28px !important;
+}
+html.wct-mobile #connPill {
+  padding: 3px 7px !important;
+  font-size: 9.5px !important;
+  min-height: 28px !important;
+}
+html.wct-mobile #btnRefreshLive {
+  padding: 3px 7px !important;
+  min-height: 28px !important;
+  font-size: 10px !important;
+}
+html.wct-mobile #freshPill {
+  display: none !important;
+}
+html.wct-mobile .gear-btn-top {
+  min-height: 28px !important;
+  min-width: 28px !important;
+  padding: 3px 7px !important;
+}
+html.wct-mobile .gear-menu {
+  width: min(275px, calc(100vw - 20px)) !important;
+  right: 0 !important;
+  max-height: calc(100vh - 140px) !important;
 }
 
-@media (max-width: 720px) {
-  .topbar-inner { padding: 6px 10px !important; gap: 6px !important; }
-  .brand-title { font-size: 13px !important; }
-  .brand-sub { font-size: 9px !important; }
-  .live-controls { width: 100%; justify-content: space-between !important; gap: 5px !important; }
-  .fresh-pill {
-    font-size: 9px !important; padding: 3px 7px !important;
-    max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+/* ==================== BITKUB-STYLE FLOATING FROSTED-GLASS BOTTOM NAV DOCK ==================== */
+html.wct-mobile body > nav.nav-tabs {
+  position: fixed !important;
+  left: max(12px, var(--sal)) !important;
+  right: max(12px, var(--sar)) !important;
+  bottom: calc(10px + var(--sab)) !important;
+  top: auto !important;
+  margin: 0 auto !important;
+  max-width: 480px !important;
+  z-index: 95 !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 6px 8px !important;
+  border-radius: 26px !important;
+  background: linear-gradient(180deg, rgba(24, 36, 62, 0.78), rgba(9, 14, 26, 0.86)) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.68),
+    0 2px 10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+html.wct-mobile body > nav.nav-tabs .nav-tab {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  padding: 7px 4px 6px !important;
+  min-height: 48px !important;
+  border-radius: 20px !important;
+  background: transparent !important;
+  color: rgba(203, 213, 225, 0.78) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease !important;
+}
+html.wct-mobile body > nav.nav-tabs .nav-tab:active {
+  transform: scale(0.95) !important;
+}
+html.wct-mobile body > nav.nav-tabs .nav-tab .mnav-ico {
+  width: 20px !important;
+  height: 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+html.wct-mobile body > nav.nav-tabs .nav-tab .mnav-ico svg {
+  width: 19px !important;
+  height: 19px !important;
+  stroke: currentColor !important;
+}
+html.wct-mobile body > nav.nav-tabs .nav-tab .mnav-lbl {
+  font-size: 9.8px !important;
+  font-weight: 700 !important;
+}
+html.wct-mobile body > nav.nav-tabs .nav-tab.active {
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(16, 185, 129, 0.22)) !important;
+  color: #6ee7b7 !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(52, 211, 153, 0.45),
+    0 4px 14px rgba(16, 185, 129, 0.18) !important;
+}
+html.wct-mobile body > nav.nav-tabs .nav-tab .tab-badge {
+  position: absolute !important;
+  top: 4px !important;
+  right: calc(50% - 21px) !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  padding: 0 4px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 99px !important;
+  background: #10b981 !important;
+  color: #03150e !important;
+  font-size: 9px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Main workspace padding clears the floating glass dock */
+html.wct-mobile .app-main {
+  padding: 8px max(10px, var(--sar)) calc(94px + var(--sab)) max(10px, var(--sal)) !important;
+}
+
+/* Tucked, non-intrusive Mobile OTA Pill (bright cyan when update available) */
+html.wct-mobile #wctOtaPill {
+  bottom: calc(80px + var(--sab)) !important;
+  right: max(12px, var(--sar)) !important;
+  padding: 3px 8px !important;
+  font-size: 9.2px !important;
+  opacity: 0.62 !important;
+  background: rgba(10, 16, 32, 0.78) !important;
+  border-color: rgba(51, 65, 85, 0.7) !important;
+  z-index: 84 !important;
+}
+html.wct-mobile #wctOtaPill.has-update,
+html.wct-mobile #wctOtaPill:active {
+  opacity: 1 !important;
+}
+html.wct-mobile .toast {
+  bottom: calc(82px + var(--sab)) !important;
+  max-width: calc(100vw - 24px) !important;
+  text-align: center !important;
+  z-index: 160 !important;
+}
+
+/* ==================== CRAFTER & DECRAFTER: REMOVE ALL PRESETS ON MOBILE ==================== */
+html.wct-mobile #cr_btnPresetWand,
+html.wct-mobile #cr_btnPresetDagger,
+html.wct-mobile #cr_btnPresetBoots,
+html.wct-mobile #cr_emptyBtnPreset,
+html.wct-mobile .cr-preset-sep {
+  display: none !important;
+}
+
+/* ==================== GENERAL MOBILE PANEL & CONTROL POLISH ==================== */
+html.wct-mobile .subbar {
+  padding: 8px 9px !important;
+  gap: 6px !important;
+  margin-bottom: 8px !important;
+}
+html.wct-mobile .subbar .grp {
+  gap: 5px !important;
+}
+html.wct-mobile .pad {
+  padding: 10px !important;
+}
+html.wct-mobile .modal-card {
+  max-height: calc(100vh - 28px - var(--sat) - var(--sab)) !important;
+  padding: 12px !important;
+}
+
+/* ==================== NARROW PHONE LAYOUT (<= 760px): ZERO HORIZONTAL CRAMPING ==================== */
+@media (max-width: 760px) {
+  html.wct-mobile #leagueSel {
+    max-width: 92px !important;
+  }
+  html.wct-mobile #connLabel {
+    display: none !important;
+  }
+  html.wct-mobile #connPill {
+    padding: 3px 8px !important;
+  }
+  html.wct-mobile #connPill::after {
+    content: 'LIVE';
+    font-size: 9px;
+  }
+  html.wct-mobile #connPill.demo::after {
+    content: 'OFF';
+  }
+  html.wct-mobile #connPill.loading::after {
+    content: '...';
   }
 
-  .nav-tabs {
-    position: fixed !important;
-    left: 0; right: 0; bottom: 0; z-index: 80;
-    border-radius: 0 !important;
-    border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important;
-    border-top: 1px solid var(--border-hi) !important;
-    background: rgba(7, 11, 20, 0.96) !important;
-    backdrop-filter: blur(12px);
-    padding: 6px max(8px, var(--sar)) calc(6px + var(--sab)) max(8px, var(--sal)) !important;
+  /* Market Terminal: compact controls + hide legend disclaimer on phones */
+  html.wct-mobile #view-market .legend {
+    display: none !important;
+  }
+  html.wct-mobile #view-market .subbar .grp {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+  html.wct-mobile #view-market .search-btn {
+    min-width: 0 !important;
+    flex: 1 1 110px !important;
+    justify-content: center !important;
+  }
+  html.wct-mobile .wall-grid.lay-2x4,
+  html.wct-mobile .wall-grid.lay-3col {
+    grid-template-columns: 1fr !important;
+  }
+  html.wct-mobile .list-toolbar {
+    padding: 7px 8px !important;
+    gap: 6px !important;
+  }
+  html.wct-mobile .list-toolbar .grp {
+    width: 100% !important;
+  }
+  html.wct-mobile .list-filter-in {
+    width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+  html.wct-mobile #listCountHint {
+    display: none !important;
+  }
+
+  /* Market List Table: Clean 4-column Bitkub-style layout — ZERO horizontal scroll! */
+  html.wct-mobile #marketListWrap .tbl-wrap {
+    overflow-x: hidden !important;
+  }
+  html.wct-mobile .m-list-table {
+    table-layout: fixed !important;
+    width: 100% !important;
+  }
+  html.wct-mobile .m-list-table th,
+  html.wct-mobile .m-list-table td {
+    padding: 8px 6px !important;
+    font-size: 11px !important;
+  }
+  /* Hide Spread (4), Vol/hr (6), Range (7), Trend (8), Inspect (9) — tap row for full Deep-Dive chart */
+  html.wct-mobile .m-list-table th:nth-child(4),
+  html.wct-mobile .m-list-table td:nth-child(4),
+  html.wct-mobile .m-list-table th:nth-child(6),
+  html.wct-mobile .m-list-table td:nth-child(6),
+  html.wct-mobile .m-list-table th:nth-child(7),
+  html.wct-mobile .m-list-table td:nth-child(7),
+  html.wct-mobile .m-list-table th:nth-child(8),
+  html.wct-mobile .m-list-table td:nth-child(8),
+  html.wct-mobile .m-list-table th:nth-child(9),
+  html.wct-mobile .m-list-table td:nth-child(9) {
+    display: none !important;
+  }
+  html.wct-mobile .m-list-table th:nth-child(1),
+  html.wct-mobile .m-list-table td:nth-child(1) {
+    width: 28px !important;
+    padding-left: 4px !important;
+    padding-right: 2px !important;
+  }
+  html.wct-mobile .m-list-table th:nth-child(2),
+  html.wct-mobile .m-list-table td:nth-child(2) {
+    width: auto !important;
+    overflow: hidden !important;
+  }
+  html.wct-mobile .m-list-table td:nth-child(2) > div:last-child {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  html.wct-mobile .m-list-table th:nth-child(3),
+  html.wct-mobile .m-list-table td:nth-child(3) {
+    width: 108px !important;
+  }
+  html.wct-mobile .m-list-table th:nth-child(5),
+  html.wct-mobile .m-list-table td:nth-child(5) {
+    width: 62px !important;
+    padding-right: 8px !important;
+  }
+
+  /* Item Search & Pricer: hide desktop-only Auto-Clip, tighten toolbar & Comps table (no horizontal scroll) */
+  html.wct-mobile #view-pricer .subbar .grp {
+    width: 100% !important;
+  }
+  html.wct-mobile #autoClipChk {
+    display: none !important;
+  }
+  html.wct-mobile label.chk-pill:has(#autoClipChk) {
+    display: none !important;
+  }
+  html.wct-mobile #btnOpenPopup {
+    display: none !important;
+  }
+  html.wct-mobile .pr-base-wrap {
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+  }
+  html.wct-mobile #compsPanel .tbl-wrap {
+    overflow-x: hidden !important;
+  }
+  html.wct-mobile #compsPanel table {
+    table-layout: fixed !important;
+    width: 100% !important;
+  }
+  html.wct-mobile #compsPanel th,
+  html.wct-mobile #compsPanel td {
+    padding: 6px 5px !important;
+    font-size: 10.5px !important;
+  }
+  /* Hide Mode (2) & Age (3) on phones so Listing, Price, Status & Trade fit cleanly */
+  html.wct-mobile #compsPanel th:nth-child(2),
+  html.wct-mobile #compsPanel td:nth-child(2),
+  html.wct-mobile #compsPanel th:nth-child(3),
+  html.wct-mobile #compsPanel td:nth-child(3) {
+    display: none !important;
+  }
+  html.wct-mobile #compsPanel td:nth-child(1) {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  html.wct-mobile #compsPanel th:nth-child(4),
+  html.wct-mobile #compsPanel td:nth-child(4) {
+    width: 82px !important;
+  }
+  html.wct-mobile #compsPanel th:nth-child(5),
+  html.wct-mobile #compsPanel td:nth-child(5) {
+    width: 62px !important;
+  }
+  html.wct-mobile #compsPanel th:nth-child(6),
+  html.wct-mobile #compsPanel td:nth-child(6) {
+    width: 64px !important;
+  }
+
+  /* Store Queue: Convert wide 7-column table into clean stacked mobile cards — ZERO horizontal scroll! */
+  html.wct-mobile .kpi-grid {
+    gap: 7px !important;
+    margin-bottom: 9px !important;
+  }
+  html.wct-mobile .kpi-card {
+    padding: 8px 10px !important;
+  }
+  html.wct-mobile .kpi-val {
+    font-size: 16px !important;
+  }
+  html.wct-mobile #view-queue .tbl-wrap {
+    border: 0 !important;
+    overflow: visible !important;
+  }
+  html.wct-mobile #view-queue table,
+  html.wct-mobile #view-queue tbody {
+    display: block !important;
+    width: 100% !important;
+  }
+  html.wct-mobile #view-queue thead {
+    display: none !important;
+  }
+  html.wct-mobile #queueTbody tr.q-item-row {
     display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 4px !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 10px !important;
+    margin-bottom: 8px !important;
+    border-radius: 10px !important;
+    background: var(--bg-2) !important;
+    border: 1px solid var(--border-hi) !important;
   }
-  .nav-tab {
-    flex-direction: column;
-    justify-content: center;
-    text-align: center;
-    font-size: 10px !important;
-    line-height: 1.15;
-    padding: 6px 4px !important;
-    white-space: normal !important;
-    min-height: 40px;
+  html.wct-mobile #queueTbody tr.q-item-row td {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    text-align: left !important;
+    min-width: 0 !important;
+  }
+  html.wct-mobile #queueTbody tr.q-item-row td::before {
+    content: attr(data-lbl);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--dim);
+    letter-spacing: 0.04em;
+  }
+  html.wct-mobile #queueTbody tr.q-item-row td.q-cell-item {
+    grid-column: 1 / -1 !important;
+    padding-bottom: 6px !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+  html.wct-mobile #queueTbody tr.q-item-row td.q-cell-item::before,
+  html.wct-mobile #queueTbody tr.q-item-row td.q-cell-act::before {
+    display: none !important;
+  }
+  html.wct-mobile #queueTbody tr.q-item-row td.q-cell-act {
+    grid-column: 1 / -1 !important;
+    flex-direction: row !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    padding-top: 6px !important;
+    border-top: 1px solid var(--border) !important;
   }
 
-  .subbar { padding: 8px 9px !important; gap: 6px !important; }
-  .subbar .grp { width: 100%; }
-  .wall-grid.lay-2x4, .wall-grid.lay-3col { grid-template-columns: 1fr !important; }
-  .cr-tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-height: 300px !important; }
-  .cr-base-search-wrap { flex: 1 1 100% !important; }
-  .modal-card { max-height: calc(100vh - 28px - var(--sat) - var(--sab)) !important; padding: 12px !important; }
-  .dd-chart-box { height: 210px !important; }
-  .toast { bottom: calc(64px + var(--sab)) !important; max-width: calc(100vw - 24px); text-align: center; }
+  /* Crafter & Decrafter: spacious mobile workbench (presets already removed above) */
+  html.wct-mobile #view-crafter .subbar .grp {
+    width: 100% !important;
+  }
+  html.wct-mobile .cr-base-search-wrap {
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+  }
+  html.wct-mobile .cr-base-search-drop,
+  html.wct-mobile .cr-goal-drop,
+  html.wct-mobile .pr-base-drop,
+  html.wct-mobile .pr-mod-search-drop {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  html.wct-mobile #cr_typeSel,
+  html.wct-mobile #cr_baseSel {
+    min-width: 0 !important;
+    flex: 1 1 110px !important;
+    max-width: 100% !important;
+    font-size: 11px !important;
+    padding: 5px 6px !important;
+  }
+  html.wct-mobile #cr_ilvlIn {
+    width: 54px !important;
+    padding: 5px 5px !important;
+  }
+  html.wct-mobile .cr-note-banner {
+    display: none !important;
+  }
+  html.wct-mobile .cr-mode-strip {
+    padding: 7px 9px !important;
+    margin-bottom: 8px !important;
+  }
+  html.wct-mobile #cr_modeHint {
+    display: none !important;
+  }
+  html.wct-mobile .cr-tool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    max-height: 280px !important;
+  }
+  html.wct-mobile .cr-kpi-tile {
+    padding: 6px 7px !important;
+  }
+  html.wct-mobile .cr-kpi-tile .val {
+    font-size: 13px !important;
+  }
+  html.wct-mobile .cr-try-bar {
+    gap: 5px !important;
+    padding: 6px 8px !important;
+  }
+  html.wct-mobile .cr-exec-btns .btn {
+    flex: 1 1 auto !important;
+  }
+
+  /* Deep-Dive & Diagnostics Modals: zero overflow */
+  html.wct-mobile .dd-chart-box {
+    height: 205px !important;
+  }
+  html.wct-mobile .diag-row {
+    grid-template-columns: 1fr auto !important;
+    gap: 4px 8px !important;
+  }
 }
 
+/* ==================== UNFOLDED FOLDABLE / TABLET LAYOUT (761px - 1100px) ==================== */
+@media (min-width: 761px) and (max-width: 1100px) {
+  html.wct-mobile .wall-grid.lay-2x4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html.wct-mobile .cr-grid-3 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) !important;
+  }
+}
+
+/* ==================== MOBILE OTA MODAL (for www/mobile-theme.css) ==================== */
 #wctOtaPill {
   position: fixed;
   right: max(12px, var(--sar));
-  bottom: calc(14px + var(--sab));
-  z-index: 85;
+  bottom: calc(80px + var(--sab));
+  z-index: 84;
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 10px; border-radius: 99px;
-  background: rgba(15, 23, 42, 0.92);
-  border: 1px solid rgba(51, 65, 85, 0.9);
+  padding: 3px 8px; border-radius: 99px;
+  background: rgba(10, 16, 32, 0.78);
+  border: 1px solid rgba(51, 65, 85, 0.7);
   color: #cbd5e1;
   font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  font-size: 10.5px; font-weight: 700;
+  font-size: 9.2px; font-weight: 700;
   cursor: pointer;
+  opacity: 0.62;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
   backdrop-filter: blur(8px);
 }
-@media (max-width: 720px) {
-  #wctOtaPill {
-    bottom: calc(62px + var(--sab));
-    padding: 4px 9px;
-    font-size: 10px;
-  }
-}
-#wctOtaPill .ota-dot {
-  width: 7px; height: 7px; border-radius: 50%; background: #10b981;
-}
+#wctOtaPill .ota-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
 #wctOtaPill.has-update {
+  opacity: 1;
   border-color: rgba(34, 211, 238, 0.85);
   color: #a5f3fc;
   box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
 }
-#wctOtaPill.has-update .ota-dot {
-  background: #22d3ee;
-  box-shadow: 0 0 8px #22d3ee;
-}
+#wctOtaPill.has-update .ota-dot { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
 
 #wctOtaModal {
   position: fixed; inset: 0; z-index: 200;
