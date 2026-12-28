@@ -1,4 +1,4 @@
-/* ==================== WCTa1.0.9 MOBILE-ONLY UI LAYER (SCOPED TO html.wct-mobile) ==================== */
+/* ==================== WCTa1.0.11 MOBILE-ONLY UI LAYER (SCOPED TO html.wct-mobile) ==================== */
 html.wct-mobile {
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
@@ -275,9 +275,39 @@ html.wct-mobile .subbar .grp {
 html.wct-mobile .pad {
   padding: 10px !important;
 }
+html.wct-mobile .modal-bg {
+  z-index: 120 !important;
+  padding: calc(10px + var(--sat)) max(8px, var(--sar)) calc(12px + var(--sab)) max(8px, var(--sal)) !important;
+  align-items: center !important;
+}
 html.wct-mobile .modal-card {
-  max-height: calc(100vh - 28px - var(--sat) - var(--sab)) !important;
-  padding: 12px !important;
+  max-height: calc(100vh - 24px - var(--sat) - var(--sab)) !important;
+  max-height: calc(100dvh - 24px - var(--sat) - var(--sab)) !important;
+  padding: 12px 10px 18px !important;
+  gap: 9px !important;
+  overflow-y: auto !important;
+  overflow-x: clip !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+}
+html.wct-mobile .modal-card > * {
+  flex-shrink: 0 !important;
+  min-width: 0 !important;
+}
+html.wct-mobile .modal-card .panel-2 {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+html.wct-mobile .dd-chart-box {
+  height: 195px !important;
+  min-height: 195px !important;
+  flex-shrink: 0 !important;
+  width: 100% !important;
+}
+html.wct-mobile .dd-overview {
+  flex-shrink: 0 !important;
+  margin-top: -3px !important;
 }
 
 /* ==================== NARROW PHONE LAYOUT (<= 760px): ZERO HORIZONTAL CRAMPING ==================== */
@@ -565,9 +595,160 @@ html.wct-mobile .modal-card {
     flex: 1 1 auto !important;
   }
 
-  /* Deep-Dive & Diagnostics Modals: zero overflow */
+  /* Deep-Dive & All Modals: zero clipping, compact stats, full-width date bar, visible chart */
+  html.wct-mobile .modal-card .f-grid-2 {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  html.wct-mobile #ddModal .modal-head {
+    padding-bottom: 7px !important;
+    gap: 6px !important;
+  }
+  html.wct-mobile #ddModal .modal-title {
+    font-size: 13.5px !important;
+    line-height: 1.25 !important;
+  }
+  html.wct-mobile #ddModal #ddSub {
+    font-size: 9.5px !important;
+  }
+  html.wct-mobile .dd-chart-toolbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+    padding: 6px !important;
+  }
+  html.wct-mobile .dd-chart-toolbar > .grp {
+    width: 100% !important;
+    justify-content: space-between !important;
+    gap: 5px !important;
+  }
+  html.wct-mobile .dd-chart-toolbar .seg {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    width: 100% !important;
+  }
+  html.wct-mobile .dd-chart-toolbar .dd-int-btn {
+    text-align: center !important;
+    padding: 5px 2px !important;
+    font-size: 11px !important;
+  }
+  html.wct-mobile #ddSeriesBadge {
+    font-size: 8.5px !important;
+    padding: 2px 6px !important;
+    max-width: 48% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  html.wct-mobile #ddZoomLbl {
+    display: none !important;
+  }
   html.wct-mobile .dd-chart-box {
-    height: 205px !important;
+    height: 185px !important;
+    min-height: 185px !important;
+  }
+  html.wct-mobile .dd-hint {
+    font-size: 8.8px !important;
+    margin-top: -3px !important;
+    gap: 4px !important;
+  }
+  /* Compact 4x2 stats grid (cuts vertical space in half on narrow screens) */
+  html.wct-mobile .dd-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  html.wct-mobile .dd-tile {
+    padding: 5px 5px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  html.wct-mobile .dd-tile .lbl {
+    font-size: 7.5px !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  html.wct-mobile .dd-tile .val {
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    word-break: break-word !important;
+    margin-top: 2px !important;
+  }
+  /* Cross-Source Breakdown table: fits 100% with zero right-edge clipping */
+  html.wct-mobile #ddModal .panel-2 {
+    padding: 8px 9px !important;
+  }
+  html.wct-mobile #ddModal .panel-2 .tbl-wrap {
+    overflow-x: clip !important;
+    max-width: 100% !important;
+  }
+  html.wct-mobile #ddModal .panel-2 table {
+    table-layout: fixed !important;
+    width: 100% !important;
+  }
+  html.wct-mobile #ddModal .panel-2 th,
+  html.wct-mobile #ddModal .panel-2 td {
+    padding: 6px 5px !important;
+    font-size: 10px !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+  html.wct-mobile #ddModal .panel-2 th:nth-child(2),
+  html.wct-mobile #ddModal .panel-2 td:nth-child(2) {
+    width: 82px !important;
+  }
+  html.wct-mobile #ddModal .panel-2 th:nth-child(3),
+  html.wct-mobile #ddModal .panel-2 td:nth-child(3) {
+    width: 58px !important;
+  }
+  /* Swap Calculator: prevent input min-width from pushing right edge off-screen */
+  html.wct-mobile #swapAmt {
+    min-width: 0 !important;
+    width: 0 !important;
+    flex: 1 1 56px !important;
+    padding: 5px 7px !important;
+    font-size: 12px !important;
+  }
+  html.wct-mobile #swapFrom,
+  html.wct-mobile #swapTo {
+    flex-shrink: 0 !important;
+    font-size: 9px !important;
+    padding: 2px 5px !important;
+  }
+  html.wct-mobile #swapFlipBtn {
+    flex-shrink: 0 !important;
+    padding: 4px 7px !important;
+  }
+  html.wct-mobile #ddModal .swap-mode-btn {
+    padding: 4px 2px !important;
+    font-size: 10.5px !important;
+    min-width: 0 !important;
+  }
+  html.wct-mobile #swapOut {
+    font-size: 15px !important;
+    padding: 6px 8px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  /* Price Alerts section: compact 2-column Buy/Sell inputs + clean action row */
+  html.wct-mobile #ddModal .panel-2 > .f-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+  html.wct-mobile #ddModal .panel-2 > div:nth-child(2) {
+    font-size: 9.5px !important;
+    margin-bottom: 6px !important;
+  }
+  html.wct-mobile #ddBuyIn,
+  html.wct-mobile #ddSellIn {
+    min-width: 0 !important;
+    padding: 5px 7px !important;
+    font-size: 12px !important;
+  }
+  html.wct-mobile .qfill-btn {
+    padding: 3px 6px !important;
+    font-size: 9.5px !important;
   }
   html.wct-mobile .diag-row {
     grid-template-columns: 1fr auto !important;
@@ -637,3 +818,7 @@ html.wct-mobile .modal-card {
 }
 .wct-ota-status { font-family: ui-monospace, monospace; font-size: 10.5px; color: #67e8f9; min-height: 16px; }
 .wct-ota-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+
+html.wct-mobile .cur-ico {
+  image-rendering: -webkit-optimize-contrast;
+}
