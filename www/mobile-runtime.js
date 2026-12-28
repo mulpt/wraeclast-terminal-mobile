@@ -2,13 +2,13 @@
 (function () {
   'use strict';
 
-  var BUNDLED_VERSION = '7.10.0';
-  var BUNDLED_DISPLAY = 'WCTa1.1.0';
+  var BUNDLED_VERSION = '7.10.1';
+  var BUNDLED_DISPLAY = 'WCTa1.1.1';
   var OTA_MANIFEST_URL = 'https://raw.githubusercontent.com/mulpt/wraeclast-updates/main/version.json';
   var OTA_DB_NAME = 'wct_mobile_ota_v1';
   var OTA_STORE = 'bundles';
   var OTA_KEY = 'active';
-  var USER_AGENT = 'WraeclastTerminal/7.10.0 (Mobile; Capacitor)';
+  var USER_AGENT = 'WraeclastTerminal/7.10.1 (Mobile; Capacitor)';
 
   var origFetch = window.fetch.bind(window);
   var memCache = new Map();
