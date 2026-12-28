@@ -148,6 +148,28 @@ public class WctWidgetProvider extends AppWidgetProvider {
 }
 `;
 
+const NOTIF_ICON_XML = `<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M12,2L4,7v10l8,5 8,-5V7l-8,-5z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M7,14L10,11L13,13L17,8" />
+</vector>
+`;
+
 const WIDGET_BG_XML = `<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#EB0F172A" />
@@ -250,6 +272,7 @@ function patchAndroid() {
   fs.mkdirSync(xmlDir, { recursive: true });
   fs.writeFileSync(path.join(javaDir, 'WctWidgetProvider.java'), WIDGET_JAVA, 'utf8');
   fs.writeFileSync(path.join(drawableDir, 'wct_widget_bg.xml'), WIDGET_BG_XML, 'utf8');
+  fs.writeFileSync(path.join(drawableDir, 'ic_stat_wct.xml'), NOTIF_ICON_XML, 'utf8');
   fs.writeFileSync(path.join(layoutDir, 'wct_widget.xml'), WIDGET_LAYOUT_XML, 'utf8');
   fs.writeFileSync(path.join(xmlDir, 'wct_widget_info.xml'), WIDGET_INFO_XML, 'utf8');
   console.log('[patch-native] Generated 3-mode Android WctWidgetProvider (Chart / List / Item)');
@@ -257,8 +280,8 @@ function patchAndroid() {
   const gradlePath = path.join('android', 'app', 'build.gradle');
   if (fs.existsSync(gradlePath)) {
     let g = fs.readFileSync(gradlePath, 'utf8');
-    g = g.replace(/versionName\s+"[^"]+"/, 'versionName "7.10.1"');
-    g = g.replace(/versionCode\s+\d+/, 'versionCode 7101');
+    g = g.replace(/versionName\s+"[^"]+"/, 'versionName "7.10.2"');
+    g = g.replace(/versionCode\s+\d+/, 'versionCode 7102');
     fs.writeFileSync(gradlePath, g, 'utf8');
     console.log('[patch-native] Updated android/app/build.gradle version 7.10.1 (7101)');
   }
@@ -274,8 +297,8 @@ function patchIos() {
         '\t<key>UIStatusBarStyle</key>\n\t<string>UIStatusBarStyleLightContent</string>\n\t<key>UIViewControllerBasedStatusBarAppearance</key>\n\t<false/>\n</dict>\n</plist>'
       );
     }
-    plist = plist.replace(/(<key>CFBundleShortVersionString<\/key>\s*<string>)[^<]+(<\/string>)/, '$17.10.1$2');
-    plist = plist.replace(/(<key>CFBundleVersion<\/key>\s*<string>)[^<]+(<\/string>)/, '$17101$2');
+    plist = plist.replace(/(<key>CFBundleShortVersionString<\/key>\s*<string>)[^<]+(<\/string>)/, '$17.10.2$2');
+    plist = plist.replace(/(<key>CFBundleVersion<\/key>\s*<string>)[^<]+(<\/string>)/, '$17102$2');
     fs.writeFileSync(plistPath, plist, 'utf8');
     console.log('[patch-native] Patched ios/App/App/Info.plist (v7.10.1)');
   }
