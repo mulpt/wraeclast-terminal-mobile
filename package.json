@@ -1,6 +1,6 @@
 {
   "name": "wraeclast-terminal-mobile",
-  "version": "7.9.4",
+  "version": "7.10.0",
   "description": "Wraeclast Terminal (PoE 2 Market, Crafter & Decrafter, Item Search, Store Queue) \u2014 Android APK & iOS IPA",
   "private": true,
   "scripts": {
@@ -14,7 +14,9 @@
     "@capacitor/android": "^8.0.0",
     "@capacitor/clipboard": "^8.0.0",
     "@capacitor/core": "^8.0.0",
-    "@capacitor/ios": "^8.0.0"
+    "@capacitor/ios": "^8.0.0",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor/preferences": "^8.0.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",

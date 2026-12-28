@@ -1,4 +1,4 @@
-/* ==================== WCTa1.0.11 MOBILE-ONLY UI LAYER (SCOPED TO html.wct-mobile) ==================== */
+/* ==================== WCTa1.1.0 MOBILE-ONLY UI LAYER (SCOPED TO html.wct-mobile) ==================== */
 html.wct-mobile {
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
@@ -75,7 +75,13 @@ html.wct-mobile .topbar-inner {
 html.wct-mobile .brand {
   gap: 7px !important;
   min-width: 0 !important;
+  flex: 1 1 0% !important;
+  overflow: hidden !important;
+}
+html.wct-mobile .brand > div {
+  min-width: 0 !important;
   flex: 1 1 auto !important;
+  overflow: hidden !important;
 }
 html.wct-mobile .brand-icon {
   width: 26px !important;
@@ -95,8 +101,12 @@ html.wct-mobile .brand-title {
 }
 html.wct-mobile .brand-sub {
   margin-top: 1px !important;
-  font-size: 9px !important;
+  font-size: 8.8px !important;
   gap: 4px !important;
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 html.wct-mobile #brandLeaguePill {
   display: none !important;
@@ -764,6 +774,25 @@ html.wct-mobile .dd-overview {
   html.wct-mobile .cr-grid-3 {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) !important;
   }
+}
+
+/* ==================== DAY MODE MOBILE TOPBAR & GLASS DOCK (WCTa1.1.0) ==================== */
+html.wct-mobile[data-theme="day"] .topbar {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid rgba(203, 213, 225, 0.9) !important;
+}
+html.wct-mobile[data-theme="day"] body > nav.nav-tabs {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(241, 245, 249, 0.92)) !important;
+  border: 1px solid rgba(148, 163, 184, 0.45) !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+html.wct-mobile[data-theme="day"] body > nav.nav-tabs .nav-tab {
+  color: #475569 !important;
+}
+html.wct-mobile[data-theme="day"] body > nav.nav-tabs .nav-tab.active {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.16), rgba(5, 150, 105, 0.16)) !important;
+  color: #0369a1 !important;
+  box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.35) !important;
 }
 
 /* ==================== MOBILE OTA MODAL (for www/mobile-theme.css) ==================== */

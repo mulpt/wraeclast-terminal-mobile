@@ -2,13 +2,13 @@
 (function () {
   'use strict';
 
-  var BUNDLED_VERSION = '7.9.2';
-  var BUNDLED_DISPLAY = 'WCTa1.0.7';
+  var BUNDLED_VERSION = '7.10.0';
+  var BUNDLED_DISPLAY = 'WCTa1.1.0';
   var OTA_MANIFEST_URL = 'https://raw.githubusercontent.com/mulpt/wraeclast-updates/main/version.json';
   var OTA_DB_NAME = 'wct_mobile_ota_v1';
   var OTA_STORE = 'bundles';
   var OTA_KEY = 'active';
-  var USER_AGENT = 'WraeclastTerminal/7.9.2 (Mobile; Capacitor)';
+  var USER_AGENT = 'WraeclastTerminal/7.10.0 (Mobile; Capacitor)';
 
   var origFetch = window.fetch.bind(window);
   var memCache = new Map();
@@ -783,10 +783,49 @@
     }
   }
 
+  async function notifyNative(title, body, id) {
+    try {
+      var cap = getCap();
+      var ln = cap && cap.Plugins && cap.Plugins.LocalNotifications;
+      if (ln && typeof ln.schedule === 'function') {
+        var perm = await ln.checkPermissions();
+        if (!perm || perm.display !== 'granted') {
+          perm = await ln.requestPermissions();
+        }
+        if (perm && perm.display === 'granted') {
+          await ln.schedule({
+            notifications: [{
+              id: Number(id) || Math.floor(Date.now() % 100000),
+              title: String(title || 'Wraeclast Terminal'),
+              body: String(body || ''),
+              schedule: { at: new Date(Date.now() + 250) }
+            }]
+          });
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function syncWidgetSnapshot(snapshotObj) {
+    try {
+      var payload = JSON.stringify(snapshotObj || {});
+      var cap = getCap();
+      var prefs = cap && cap.Plugins && cap.Plugins.Preferences;
+      if (prefs && typeof prefs.set === 'function') {
+        await prefs.set({ key: 'wct_widget_snapshot', value: payload });
+      }
+      try { localStorage.setItem('wct_widget_snapshot', payload); } catch (e2) {}
+    } catch (e) {}
+  }
+
   window.WCT_MOBILE = {
     boot: boot,
     checkOta: function () { return checkForOtaUpdate(false); },
     rollbackOta: clearOtaBundle,
-    version: function () { return activeOtaMeta; }
+    version: function () { return activeOtaMeta; },
+    notify: notifyNative,
+    syncWidgetSnapshot: syncWidgetSnapshot
   };
 })();
