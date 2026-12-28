@@ -37,6 +37,16 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Cache Gradle dependencies & wrapper
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('package.json', 'scripts/patch-native.mjs') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Install Capacitor dependencies
         run: npm install
 
@@ -60,7 +70,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon || (echo "Retrying Gradle after transient network/429 error..." && sleep 20 && ./gradlew assembleDebug --no-daemon)
 
       - name: Stage APK for Release & Artifact
         run: |
