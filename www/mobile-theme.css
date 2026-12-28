@@ -637,3 +637,7 @@ html.wct-mobile .modal-card {
 }
 .wct-ota-status { font-family: ui-monospace, monospace; font-size: 10.5px; color: #67e8f9; min-height: 16px; }
 .wct-ota-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+
+html.wct-mobile .cur-ico {
+  image-rendering: -webkit-optimize-contrast;
+}
