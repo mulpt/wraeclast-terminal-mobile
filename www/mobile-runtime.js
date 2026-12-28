@@ -2,13 +2,13 @@
 (function () {
   'use strict';
 
-  var BUNDLED_VERSION = '7.9.4';
-  var BUNDLED_DISPLAY = 'WCTa1.0.9';
+  var BUNDLED_VERSION = '7.9.2';
+  var BUNDLED_DISPLAY = 'WCTa1.0.7';
   var OTA_MANIFEST_URL = 'https://raw.githubusercontent.com/mulpt/wraeclast-updates/main/version.json';
   var OTA_DB_NAME = 'wct_mobile_ota_v1';
   var OTA_STORE = 'bundles';
   var OTA_KEY = 'active';
-  var USER_AGENT = 'WraeclastTerminal/7.9.4 (Mobile; Capacitor)';
+  var USER_AGENT = 'WraeclastTerminal/7.9.2 (Mobile; Capacitor)';
 
   var origFetch = window.fetch.bind(window);
   var memCache = new Map();
@@ -411,24 +411,94 @@
     return origFetch(input, init);
   };
 
+  var WIKI_ICON_FALLBACK_MAP = {
+    'divine orb': 'Divine_Orb_inventory_icon.png',
+    'chaos orb': 'Chaos_Orb_inventory_icon.png',
+    'exalted orb': 'Exalted_Orb_inventory_icon.png',
+    'mirror of kalandra': 'Mirror_of_Kalandra_inventory_icon.png',
+    "hinekora's lock": 'Hinekoras_Lock_inventory_icon.png',
+    'orb of annulment': 'Orb_of_Annulment_inventory_icon.png',
+    'fracturing orb': 'Fracturing_Orb_inventory_icon.png',
+    'vaal orb': 'Vaal_Orb_inventory_icon.png',
+    "yaomac's orb of sacrifice": 'Yaomacs_Orb_of_Sacrifice_inventory_icon.png',
+    'regal orb': 'Regal_Orb_inventory_icon.png',
+    'orb of alchemy': 'Orb_of_Alchemy_inventory_icon.png',
+    'orb of augmentation': 'Orb_of_Augmentation_inventory_icon.png',
+    'orb of transmutation': 'Orb_of_Transmutation_inventory_icon.png',
+    "artificer's orb": 'Artificers_Orb_inventory_icon.png',
+    "lesser jeweller's orb": 'Lesser_Jewellers_Orb_inventory_icon.png',
+    "greater jeweller's orb": 'Greater_Jewellers_Orb_inventory_icon.png',
+    "perfect jeweller's orb": 'Perfect_Jewellers_Orb_inventory_icon.png'
+  };
+
+  function buildWikiIconUrl(itemName) {
+    var clean = String(itemName || '').trim();
+    if (!clean) return '';
+    var mapped = WIKI_ICON_FALLBACK_MAP[clean.toLowerCase()];
+    var fileName = mapped || (clean.replace(/['"]/g, '').replace(/\s+/g, '_') + '_inventory_icon.png');
+    return 'https://www.poe2wiki.net/wiki/Special:FilePath/' + encodeURIComponent(fileName);
+  }
+
   function resolveMobileIconUrl(rawSrc) {
     try {
       var u = new URL(rawSrc, location.origin);
       if (u.pathname !== '/api/item-icon') return null;
       var nm = String(u.searchParams.get('name') || '').trim();
       if (!nm) return null;
-      var wikiFile = nm.replace(/\s+/g, '_') + '_inventory_icon.png';
-      return 'https://www.poe2wiki.net/wiki/Special:FilePath/' + encodeURIComponent(wikiFile);
+      if (window.WraeclastIcons && typeof window.WraeclastIcons.getUrl === 'function') {
+        var cached = window.WraeclastIcons.getUrl(nm, '');
+        if (cached && cached.indexOf('/api/item-icon') === -1) return cached;
+      }
+      return buildWikiIconUrl(nm);
     } catch (e) { return null; }
   }
 
   function installIconResolver() {
     var rewriteImg = function (img) {
       if (!img || img.tagName !== 'IMG') return;
+      if (img.classList && img.classList.contains('cur-ico')) {
+        img.setAttribute('loading', 'eager');
+        img.setAttribute('decoding', 'async');
+      }
       var rawAttr = img.getAttribute('src') || '';
-      if (rawAttr.indexOf('/api/item-icon') === -1) return;
-      var direct = resolveMobileIconUrl(rawAttr);
-      if (direct) img.setAttribute('src', direct);
+      if (rawAttr.indexOf('/api/item-icon') !== -1) {
+        var direct = resolveMobileIconUrl(rawAttr);
+        var nm = '';
+        try { nm = new URL(rawAttr, location.origin).searchParams.get('name') || ''; } catch (e) {}
+        if (nm) img.setAttribute('data-wct-icon-name', nm);
+        if (direct) {
+          img.setAttribute('data-wct-resolved', '1');
+          img.setAttribute('src', direct);
+        }
+      }
+      if (!img._wctFallbackBound) {
+        img._wctFallbackBound = true;
+        img.addEventListener('error', function () {
+          var step = Number(img.getAttribute('data-wct-fb-step') || '0');
+          var nm2 = img.getAttribute('data-wct-icon-name') || '';
+          if (step === 0 && nm2) {
+            var wikiUrl = buildWikiIconUrl(nm2);
+            if (wikiUrl && img.getAttribute('src') !== wikiUrl) {
+              img.setAttribute('data-wct-fb-step', '1');
+              img.style.display = '';
+              if (img.nextElementSibling && img.nextElementSibling.classList && img.nextElementSibling.classList.contains('cur-ico-fb')) {
+                img.nextElementSibling.style.display = 'none';
+              }
+              img.setAttribute('src', wikiUrl);
+              return;
+            }
+          }
+          if (step === 1 && nm2) {
+            var slugGuess = nm2.toLowerCase().replace(/\s+orb$/i, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            if (slugGuess) {
+              var ninjaCdn = 'https://web.poecdn.com/gen/image/Art/2DItems/Currency/' + slugGuess + '.png';
+              img.setAttribute('data-wct-fb-step', '2');
+              img.style.display = '';
+              img.setAttribute('src', ninjaCdn);
+            }
+          }
+        }, true);
+      }
     };
     var mo = new MutationObserver(function (muts) {
       muts.forEach(function (m) {
@@ -438,12 +508,13 @@
           m.addedNodes.forEach(function (n) {
             if (n.nodeType !== 1) return;
             if (n.tagName === 'IMG') rewriteImg(n);
-            else if (n.querySelectorAll) n.querySelectorAll('img[src*="/api/item-icon"]').forEach(rewriteImg);
+            else if (n.querySelectorAll) n.querySelectorAll('img[src*="/api/item-icon"], img.cur-ico').forEach(rewriteImg);
           });
         }
       });
     });
     mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
+    document.querySelectorAll('img[src*="/api/item-icon"], img.cur-ico').forEach(rewriteImg);
   }
 
   function installTouchChartSupport() {
